@@ -85,8 +85,6 @@ static struct bpf_map *queue_stack_map_alloc(union bpf_attr *attr)
 		return ERR_PTR(-ENOMEM);
 	}
 
-	memset(qs, 0, sizeof(*qs));
-
 	bpf_map_init_from_attr(&qs->map, attr);
 
 	bpf_map_charge_move(&qs->map.memory, &mem);
