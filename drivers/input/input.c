@@ -2595,6 +2595,14 @@ static int __init input_init(void)
 	return err;
 }
 
+/* [ System Performance - Input Booster */
+static int __init input_emstune_init(void)
+{
+	INIT_INPUT_EMSTUNE()
+	return 0;
+}
+/* System Performance - Input Booster ] */
+
 static void __exit input_exit(void)
 {
 	input_proc_exit();
