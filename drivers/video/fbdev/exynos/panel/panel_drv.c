@@ -394,10 +394,14 @@ int __set_panel_power(struct panel_device *panel, int power)
 	if (power == PANEL_POWER_ON) {
 		run_list(panel->dev, "panel_power_enable");
 
-		if (get_regulator_use_count(NULL, "lcd_bl_en") >= 2)
-			panel_info("%s PANEL_I2C_INIT_SEQ SKIP\n", __func__);
-		else
-			panel_do_seqtbl_by_index_nolock(panel, PANEL_I2C_INIT_SEQ);
+		/*
+		 * Always run the backlight IC init sequence. It used to be
+		 * skipped when lcd_bl_en had more than one user, but the
+		 * second user is the touchscreen driver, and it can leak its
+		 * enable. The LED enable bit of the LM36274 then never gets
+		 * set again and the screen stays dark until reboot.
+		 */
+		panel_do_seqtbl_by_index_nolock(panel, PANEL_I2C_INIT_SEQ);
 
 		panel_do_seqtbl_by_index_nolock(panel, PANEL_I2C_DUMP_SEQ);
 
