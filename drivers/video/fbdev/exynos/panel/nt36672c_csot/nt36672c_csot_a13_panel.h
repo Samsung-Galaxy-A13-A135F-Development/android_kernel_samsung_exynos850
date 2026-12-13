@@ -2374,7 +2374,15 @@ static DEFINE_PANEL_MDELAY(a13_wait_blic_off, 1);
 
 
 static void *a13_init_cmdtbl[] = {
-	&nt36672c_csot_restbl[RES_ID],
+	/*
+	 * Do not read the panel ID (0xDA) here. panel_do_seqtbl stops at the
+	 * first failing entry, and this read sat at index 0: when the MIPI read
+	 * times out (dsim_read_data: MIPI DSIM read Timeout, ret -110) the
+	 * panel gets no init commands at all and stays black. The failure is
+	 * not propagated, so the panel state still goes to NORMAL and Android
+	 * believes the display is on. The ID is already read by the
+	 * resource-init sequence at probe time.
+	 */
 	&PKTINFO(a13_nt36672c_csot_001),
 	&PKTINFO(a13_nt36672c_csot_002),
 	&PKTINFO(a13_nt36672c_csot_003),
