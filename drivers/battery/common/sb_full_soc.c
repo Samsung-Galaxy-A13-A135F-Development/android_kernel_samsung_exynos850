@@ -480,8 +480,16 @@ void sec_bat_check_full_capacity(struct sec_battery_info *battery)
 			(battery->misc_event & BATT_MISC_EVENT_FULL_CAPACITY), SEC_BAT_CHG_MODE_CHARGING_OFF);
 	}
 
+	/*
+	 * Only release the limit when the cable is really gone. The
+	 * DISCHARGING status alone is not enough: it can get stuck while
+	 * USB is attached and charging is enabled, and then every monitor
+	 * pass released the limit. Slate mode and USB suspend set
+	 * cable_type to NONE, so they behave as before.
+	 */
 	if (!is_full_capacity(battery->fs) ||
-		battery->status == POWER_SUPPLY_STATUS_DISCHARGING) {
+		(battery->status == POWER_SUPPLY_STATUS_DISCHARGING &&
+		 is_nocharge_type(battery->cable_type))) {
 		if (battery->misc_event & BATT_MISC_EVENT_FULL_CAPACITY) {
 			pr_info("%s: full_capacity(%d) status(%d)\n",
 				__func__, now_full_capacity, battery->status);
