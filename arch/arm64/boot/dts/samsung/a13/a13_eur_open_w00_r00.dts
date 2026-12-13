@@ -4413,7 +4413,12 @@
 			dwmmc2_cd_ext_irq {
 				samsung,pins = "gpa0-3";
 				samsung,pin-function = <0x0f>;
-				samsung,pin-pud = <0x00>;
+				/* The tray switch grounds this line when the tray is out and
+				 * leaves it open when the tray is in. Without a pull the open
+				 * line floats, picks up noise and fires the card-detect IRQ
+				 * dozens of times per second. Pull it up: tray in reads high,
+				 * which card-detect-invert maps to "card present". */
+				samsung,pin-pud = <0x03>;
 				samsung,pin-drv = <0x04>;
 				phandle = <0x49>;
 			};
